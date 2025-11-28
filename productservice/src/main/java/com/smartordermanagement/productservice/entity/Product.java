@@ -14,28 +14,19 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @NotBlank(message = "SKU cannot be blank")
-    @Size(max = 50, message = "SKU must not exceed 50 characters")
-    @Column(unique = true, nullable = false)
+
     private String sku;
 
-    @NotBlank(message = "Name cannot be blank")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
-    @Column(nullable = false)
+
     private String name;
 
-    @NotBlank(message = "Description cannot be blank")
-    @Size(max = 255, message = "Description must not exceed 255 characters")
     private String description;
 
-    @Positive(message = "Price must be greater than 0")
     private double price;
 
-    @Min(value = 0, message = "Quantity cannot be negative")
     private int quantity;
 
-    @NotBlank(message = "Category cannot be blank")
-    @Size(max = 50, message = "Category must not exceed 50 characters")
+
     private String category;
 
 

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/payments")
 public class PaymentController {
@@ -22,7 +23,7 @@ public class PaymentController {
     private PaymentService paymentService;
 
     /**
-     * Root Endpoint - sanity check
+     * GET /payments/all — Retrieve all payments
      */
     @GetMapping("/all")
     public ResponseEntity<ErrorDto<List<PaymentResponse>>> getAllPayments() {
@@ -39,8 +40,9 @@ public class PaymentController {
                         payment.getId(),
                         payment.getOrderId(),
                         payment.getPaymentMode(),
-                        payment.getAmount(),
-                        payment.getStatus()))
+                        payment.getAmount(), // include amount
+                        payment.getStatus()
+                ))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(
@@ -48,9 +50,11 @@ public class PaymentController {
                         "Payments retrieved successfully", responseList)
         );
     }
+
     /**
-     * POST /payments — process a payment
+     * POST /payments — Process a new payment
      */
+
     @PostMapping
     public ResponseEntity<PaymentResponse> processPayment(@RequestBody @Valid PaymentRequest request) {
         Payment payment = paymentService.processPayment(request);
@@ -63,15 +67,14 @@ public class PaymentController {
                 payment.getStatus()
         );
 
-        if ("FAILED".equalsIgnoreCase(payment.getStatus())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-        }
+//        if ("FAILED".equalsIgnoreCase(payment.getStatus())) {
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+//        }
 
         return ResponseEntity.ok(response);
     }
-    /**
-     * GET /payments/{id} — fetch a payment by ID
-     */
+
+
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> getPaymentById(@PathVariable Long id) {
         Payment payment = paymentService.getPaymentById(id);
@@ -83,7 +86,7 @@ public class PaymentController {
                 payment.getId(),
                 payment.getOrderId(),
                 payment.getPaymentMode(),
-                payment.getAmount(),
+                payment.getAmount(), //  include amount here
                 payment.getStatus()
         );
 
@@ -91,8 +94,5 @@ public class PaymentController {
     }
 
 
-    @GetMapping
-    public String healthCheck() {
-        return "Payment Service is UP and running!";
-    }
+
 }

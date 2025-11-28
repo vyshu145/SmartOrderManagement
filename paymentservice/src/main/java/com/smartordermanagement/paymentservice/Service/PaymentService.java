@@ -7,9 +7,11 @@ import com.smartordermanagement.paymentservice.Entity.Payment;
 import com.smartordermanagement.paymentservice.Model.PaymentRequest;
 import com.smartordermanagement.paymentservice.Repository.PaymentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+@EnableEurekaServer
 @Service
 public class PaymentService {
 
@@ -49,7 +51,19 @@ public class PaymentService {
 
         String status;
         switch (mode) {
-            case "UPI", "CARD", "NETBANKING", "CASH" -> status = "SUCCESS";
+            case "UPI", "CARD", "NETBANKING" -> status = "SUCCESS";
+            case "COD" -> {
+                double chance = Math.random();
+
+                if (chance <= 0.6) {
+                    status = "SUCCESS";
+                } else if (chance <= 0.85) {
+                    status = "PENDING";
+                } else {
+                    status = "FAILED";
+                }
+            }
+
 
             default -> status = "FAILED";
         }

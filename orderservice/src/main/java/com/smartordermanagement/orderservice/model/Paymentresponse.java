@@ -13,4 +13,5 @@ public class Paymentresponse {
     private Double amount;
     private String paymentMode;
     private String status;
+    private String message;
 }

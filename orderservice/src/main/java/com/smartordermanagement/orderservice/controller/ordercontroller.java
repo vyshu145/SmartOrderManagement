@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/orders")
 public class ordercontroller {
@@ -30,11 +32,12 @@ public class ordercontroller {
         Order order = orderService.getOrder(id);
         return ResponseEntity.ok(order);
     }
+
     @GetMapping
-    public String info() {
-        return " Order Service is up and running! Use POST /orders to create a new order.";
+    public ResponseEntity<List<Order>> getAllOrders() {
+        List<Order> orders = orderService.getAllOrders();
+        return ResponseEntity.ok(orders);
+
+
     }
-
-
-
 }

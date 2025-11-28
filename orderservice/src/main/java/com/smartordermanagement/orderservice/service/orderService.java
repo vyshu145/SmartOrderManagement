@@ -5,15 +5,18 @@ import com.smartordermanagement.orderservice.Client.productClient;
 import com.smartordermanagement.orderservice.entity.Order;
 import com.smartordermanagement.orderservice.model.*;
 import com.smartordermanagement.orderservice.repository.orderrepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
+@EnableEurekaServer
 @Service
 public class orderService {
      @Autowired
@@ -102,8 +105,38 @@ public class orderService {
         return orderrepository.save(newOrder);
     }
 
+    @CircuitBreaker(name = "productService", fallbackMethod = "productFallback")
+    public productResponse getProductDetails(Long productId) {
+        return productClient.getProductById(productId);
+    }
+
+    public productResponse productFallback(Long productId, Throwable throwable) {
+        productResponse response = new productResponse();
+        response.setName("Unknown Product");
+        response.setQuantity(0);
+        response.setMessage("Product Service unavailable. Please try again later.");
+        return response;
+    }
+
+    @CircuitBreaker(name = "paymentService", fallbackMethod = "paymentFallback")
+    public Paymentresponse processPayment(PaymentRequest request) {
+        return paymentClient.processPayment(request);
+    }
+
+    public Paymentresponse paymentFallback(PaymentRequest request, Throwable throwable) {
+        Paymentresponse response = new Paymentresponse();
+        response.setStatus("FAILED");
+        response.setMessage(" Payment Service temporarily unavailable. Circuit breaker triggered!");
+        return response;
+    }
+
     public Order getOrder(Long id) {
         return orderrepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Order not found with ID: " + id));
     }
+    public List<Order> getAllOrders() {
+        return orderrepository.findAll();
+    }
+
+
 }

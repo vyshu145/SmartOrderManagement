@@ -4,12 +4,14 @@ import com.smartordermanagement.productservice.entity.Product;
 import com.smartordermanagement.productservice.model.ProductDto;
 import com.smartordermanagement.productservice.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@EnableEurekaServer
 public class ProductService {
 
     @Autowired
@@ -39,14 +41,16 @@ public class ProductService {
         product.setCategory(productDto.getCategory());
         return product;
     }
+
     public ProductDto getProductById(Long id) {
-        Optional<Product> optionalProduct =productRepository.findById(id);
-        if(optionalProduct.isPresent()){
+        Optional<Product> optionalProduct = productRepository.findById(id);
+        if (optionalProduct.isPresent()) {
             Product product = optionalProduct.get();
             return convertEntityToDto(product);
         }
         return null;
     }
+
     private ProductDto convertEntityToDto(Product product) {
         ProductDto productDto = new ProductDto();
         productDto.setId(product.getId());
@@ -58,6 +62,7 @@ public class ProductService {
         productDto.setCategory(product.getCategory());
         return productDto;
     }
+
     public void reduceStock(Long id, int quantity) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -70,5 +75,23 @@ public class ProductService {
         productRepository.save(product);
     }
 
-}
+    public Product updateQuantity(Long id, int quantity) {
+        if(quantity<0){
+            throw new IllegalArgumentException("Quantity cannot be less than 0");
+        }
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+        product.setQuantity(product.getQuantity() + quantity);
+        return productRepository.save(product);
+
+    }
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found with ID: " + id));
+        productRepository.delete(product);
+    }
+
+
+    }
 
